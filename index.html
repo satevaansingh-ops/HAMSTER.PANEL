@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Wingo Advanced Predictor</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: linear-gradient(135deg, #020617, #0f172a);
+    color: white;
+    text-align: center;
+}
+
+.container {
+    padding: 20px;
+}
+
+.timer-circle {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    border: 8px solid #22c55e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 35px;
+    margin: 20px auto;
+}
+
+.result-box {
+    background: #1e293b;
+    padding: 15px;
+    border-radius: 12px;
+    margin-top: 10px;
+}
+
+.big { color: #22c55e; }
+.small { color: #ef4444; }
+.red { color: #ef4444; }
+.green { color: #22c55e; }
+.violet { color: violet; }
+
+.history {
+    margin-top: 20px;
+}
+
+.history div {
+    background: #0f172a;
+    margin: 5px;
+    padding: 10px;
+    border-radius: 8px;
+}
+
+button {
+    padding: 10px 20px;
+    background: #22c55e;
+    border: none;
+    border-radius: 10px;
+    color: black;
+    font-weight: bold;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>🔥 Wingo Advanced 1 Min</h2>
+
+    <div class="timer-circle" id="timer">60</div>
+
+    <div class="result-box" id="result">
+        Waiting for result...
+    </div>
+
+    <button onclick="manualPredict()">Predict Now</button>
+
+    <div class="history" id="history">
+        <h3>Last 10 Results</h3>
+    </div>
+</div>
+
+<audio id="sound" src="https://www.soundjay.com/buttons/beep-07.wav"></audio>
+
+<script>
+let time = 60;
+let historyData = [];
+
+function generateResult() {
+    let num = Math.floor(Math.random() * 10);
+    let size = num >= 5 ? "BIG" : "SMALL";
+
+    let color = "";
+    if (num === 0 || num === 5) color = "VIOLET";
+    else if (num % 2 === 0) color = "RED";
+    else color = "GREEN";
+
+    return { num, size, color };
+}
+
+function updateUI(res) {
+    document.getElementById("result").innerHTML =
+        `Number: <b>${res.num}</b><br>
+        <span class="${res.size.toLowerCase()}">${res.size}</span><br>
+        <span class="${res.color.toLowerCase()}">${res.color}</span>`;
+
+    document.getElementById("sound").play();
+}
+
+function updateHistory(res) {
+    historyData.unshift(res);
+
+    if (historyData.length > 10) historyData.pop();
+
+    let historyHTML = "<h3>Last 10 Results</h3>";
+
+    historyData.forEach(r => {
+        historyHTML += `
+        <div>
+            ${r.num} -
+            <span class="${r.size.toLowerCase()}">${r.size}</span> -
+            <span class="${r.color.toLowerCase()}">${r.color}</span>
+        </div>`;
+    });
+
+    document.getElementById("history").innerHTML = historyHTML;
+}
+
+function tick() {
+    time--;
+    document.getElementById("timer").innerText = time;
+
+    if (time <= 0) {
+        let res = generateResult();
+        updateUI(res);
+        updateHistory(res);
+        time = 60;
+    }
+}
+
+setInterval(tick, 1000);
+
+function manualPredict() {
+    let res = generateResult();
+    updateUI(res);
+    updateHistory(res);
+}
+</script>
+
+</body>
+</html>
